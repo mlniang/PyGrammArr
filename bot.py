@@ -17,7 +17,7 @@ from warnings import filterwarnings
 # --- Load Environment Variables ---
 load_dotenv()
 
-HOST = os.getenv('HOST', '127.0.0.1')
+HOST = os.getenv('ARR_HOST', '127.0.0.1')
 TELEGRAM_TOKEN = os.getenv('TELEGRAM_TOKEN')
 SONARR_PORT = int(os.getenv('SONARR_PORT', '8989'))
 SONARR_PATH = os.getenv('SONARR_PATH', '')
@@ -25,7 +25,6 @@ SONARR_API_KEY = os.getenv('SONARR_API_KEY')
 RADARR_PORT = int(os.getenv('RADARR_PORT', '7878'))
 RADARR_PATH = os.getenv('RADARR_PATH', '')
 RADARR_API_KEY = os.getenv('RADARR_API_KEY')
-USE_TLS = bool(os.getenv('USE_TLS', '1'))
 
 # --- Rich Logging Setup ---
 logging.basicConfig(
@@ -45,8 +44,8 @@ ASK_TERM, SELECT_ITEM, SELECT_PATH, SELECT_PROFILE, SELECT_SEASONS = range(5)
 if not all([HOST, SONARR_PORT, SONARR_API_KEY, RADARR_PORT, RADARR_API_KEY]):
     log.error("[bold red]Missing API credentials in .env file![/bold red]")
 
-sonarr = Sonarr(host=HOST, api_key=SONARR_API_KEY, port=SONARR_PORT, tls=USE_TLS, base_path=SONARR_PATH, api_ver='v3')
-radarr = Radarr(host=HOST, api_key=RADARR_API_KEY, port=RADARR_PORT, tls=USE_TLS, base_path=RADARR_PATH, api_ver='v3')
+sonarr = Sonarr(host=HOST, api_key=SONARR_API_KEY, port=SONARR_PORT, tls=False, base_path=SONARR_PATH, api_ver='v3')
+radarr = Radarr(host=HOST, api_key=RADARR_API_KEY, port=RADARR_PORT, tls=False, base_path=RADARR_PATH, api_ver='v3')
 
 def get_api(service: str):
     return sonarr if service == 'sonarr' else radarr
@@ -204,7 +203,6 @@ async def handle_selection(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         log.info(f"Selected item: [magenta]{selected_item.get('title')}[/magenta]")
         
         # Replace the photo with a text prompt for the next steps
-        
         await query.edit_message_media(
             media=InputMediaPhoto(
                 context.user_data.get('poster_url', 'https://placehold.co/600x200/2a2a2a/ffffff.png?text=Configuring+Item...'), 

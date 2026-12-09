@@ -1,0 +1,8 @@
+services:
+  bot:
+    image: mlniang/pygrammarr:1.0
+    container_name: pygrammarr
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
